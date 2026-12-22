@@ -1,10 +1,10 @@
-import { initUI } from './ui.js?v=39';
-import { initAudio } from './audio.js?v=39';
-import { initTimer } from './timer.js?v=39';
-import { initWrapped } from './wrapped.js?v=39';
-import { initLyrics } from './lyrics.js?v=39';
+import { initUI } from './ui.js?v=40';
+import { initAudio } from './audio.js?v=40';
+import { initTimer } from './timer.js?v=40';
+import { initWrapped } from './wrapped.js?v=40';
+import { initLyrics } from './lyrics.js?v=40';
 
-const APP_VERSION = '39';
+const APP_VERSION = '40';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {

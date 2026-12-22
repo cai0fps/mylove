@@ -89,5 +89,45 @@
       { "time": 8, "text": "Sincronize os versos desta música em lyrics.json" },
       { "time": 16, "text": "Toque em qualquer linha para pular o áudio 🌌" }
     ]
+  },
+  "de-janeiro-a-janeiro.mp3": {
+    "title": "De Janeiro a Janeiro",
+    "artist": "Roberta Campos & Nando Reis",
+    "color": "#0369a1",
+    "lines": [
+      { "time": 0, "text": "♪ De Janeiro a Janeiro — Roberta Campos & Nando Reis ♪" },
+      { "time": 8, "text": "Sincronize os versos desta música em lyrics.json" },
+      { "time": 16, "text": "Toque em qualquer linha para pular o áudio ❤️" }
+    ]
+  },
+  "eu-amo-voce.mp3": {
+    "title": "Eu Amo Você",
+    "artist": "Tim Maia",
+    "color": "#b45309",
+    "lines": [
+      { "time": 0, "text": "♪ Eu Amo Você — Tim Maia ♪" },
+      { "time": 8, "text": "Sincronize os versos desta música em lyrics.json" },
+      { "time": 16, "text": "Toque em qualquer linha para pular o áudio 💛" }
+    ]
+  },
+  "spoiler-do-paraiso.mp3": {
+    "title": "Spoiler do Paraíso",
+    "artist": "Felipe Amorim",
+    "color": "#be185d",
+    "lines": [
+      { "time": 0, "text": "♪ Spoiler do Paraíso — Felipe Amorim ♪" },
+      { "time": 8, "text": "Sincronize os versos desta música em lyrics.json" },
+      { "time": 16, "text": "Toque em qualquer linha para pular o áudio ✨" }
+    ]
+  },
+  "hora-certa.mp3": {
+    "title": "Hora Certa",
+    "artist": "Teto",
+    "color": "#334155",
+    "lines": [
+      { "time": 0, "text": "♪ Hora Certa — Teto ♪" },
+      { "time": 8, "text": "Sincronize os versos desta música em lyrics.json" },
+      { "time": 16, "text": "Toque em qualquer linha para pular o áudio 🎶" }
+    ]
   }
 }

@@ -14,7 +14,11 @@
     { "title": "Duas Metades", "artist": "Jorge & Mateus", "src": "videoplayback3.webm" },
     { "title": "Longe de Você", "artist": "Charlie Brown Jr.", "src": "videoplayback4.mp3" },
     { "title": "Que Sorte a Nossa", "artist": "Matheus & Kauan", "src": "videoplayback5.mp3" },
-    { "title": "Pra Sempre Com Você", "artist": "Jorge & Mateus", "src": "videoplayback6.mp3" }
+    { "title": "Pra Sempre Com Você", "artist": "Jorge & Mateus", "src": "videoplayback6.mp3" },
+    { "title": "De Janeiro a Janeiro", "artist": "Roberta Campos & Nando Reis", "src": "de-janeiro-a-janeiro.mp3" },
+    { "title": "Eu Amo Você", "artist": "Tim Maia", "src": "eu-amo-voce.mp3" },
+    { "title": "Spoiler do Paraíso", "artist": "Felipe Amorim", "src": "spoiler-do-paraiso.mp3" },
+    { "title": "Hora Certa", "artist": "Teto", "src": "hora-certa.mp3" }
   ],
   "stories": [
     { "type": "image", "src": "tela-wrapped/img2.jpg", "duration": 8500, "caption": "Eu vejo você longe e quero você perto❤️" },
