@@ -1,10 +1,10 @@
-import { initUI } from './ui.js?v=40';
-import { initAudio } from './audio.js?v=40';
-import { initTimer } from './timer.js?v=40';
-import { initWrapped } from './wrapped.js?v=40';
-import { initLyrics } from './lyrics.js?v=40';
+import { initUI } from './ui.js?v=41';
+import { initAudio } from './audio.js?v=41';
+import { initTimer } from './timer.js?v=41';
+import { initWrapped } from './wrapped.js?v=41';
+import { initLyrics } from './lyrics.js?v=41';
 
-const APP_VERSION = '40';
+const APP_VERSION = '41';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Inicializa os módulos passando os dados dos arquivos JSON
         initUI(config);
-        initLyrics(lyricsData);
+        initLyrics(lyricsData, config.songs || []);
 
         if (config.songs && config.songs.length > 0) {
             initAudio(config.songs);
