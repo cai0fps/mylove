@@ -236,6 +236,11 @@ export function initAudio(songs) {
         emitPlayState(false);
     });
 
+    audio.addEventListener('seeked', () => {
+        emitTimeUpdate();
+        updatePositionState();
+    });
+
     audio.addEventListener('timeupdate', () => {
         const current = audio.currentTime;
         const duration = audio.duration;

@@ -56,9 +56,18 @@ export function initUI(config) {
             isExpanded = !isExpanded;
             if (isExpanded) {
                 container.style.maxHeight = `${container.scrollHeight}px`;
+                const onEnd = () => {
+                    if (isExpanded) container.style.maxHeight = 'none';
+                    container.removeEventListener('transitionend', onEnd);
+                };
+                container.addEventListener('transitionend', onEnd);
             } else {
-                container.style.maxHeight = '';
+                container.style.maxHeight = `${container.scrollHeight}px`;
+                requestAnimationFrame(() => {
+                    container.style.maxHeight = '';
+                });
             }
+            this.setAttribute('aria-expanded', String(isExpanded));
             this.innerText = isExpanded ? "Recolher" : "Ler tudo";
         });
     }

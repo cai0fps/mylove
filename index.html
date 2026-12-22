@@ -25,7 +25,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=41">
+    <link rel="stylesheet" href="style.css?v=42">
     
     <style>
         @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
@@ -101,7 +101,7 @@
                     <i class="fas fa-expand-alt text-xs"></i>
                 </button>
             </div>
-            <div id="lyricsPreview" class="lyrics-scroll max-h-52 overflow-y-auto pr-1 space-y-2.5">
+            <div id="lyricsPreview" class="lyrics-scroll relative max-h-52 overflow-y-auto pr-2 space-y-2.5">
                 <p class="text-white/70 text-base font-medium">Carregando letra...</p>
             </div>
             <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
@@ -157,7 +157,7 @@
     <!-- Tela cheia de Letras estilo Spotify -->
     <div id="lyricsModal" class="fixed inset-0 z-[55] hidden flex-col opacity-0 transition-opacity duration-300">
         <div id="lyricsModalBg" class="absolute inset-0 transition-colors duration-700" style="background: linear-gradient(180deg, #9b2242 0%, #0d0d0d 120%);"></div>
-        <div class="relative z-10 flex flex-col h-full max-w-md w-full mx-auto px-6 pt-6 pb-8">
+        <div class="relative z-10 flex flex-col h-full max-w-md w-full mx-auto px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
             <header class="flex items-center justify-between gap-4 pb-4 border-b border-white/10">
                 <button id="btnCloseLyrics" type="button" aria-label="Fechar letras" class="w-10 h-10 rounded-full bg-black/25 hover:bg-black/45 flex items-center justify-center text-white transition-colors shrink-0">
                     <i class="fas fa-chevron-down text-base"></i>
@@ -169,7 +169,7 @@
                 <div class="w-10 h-10 shrink-0"></div>
             </header>
 
-            <div id="lyricsFullContainer" class="lyrics-scroll flex-1 overflow-y-auto py-8 space-y-5 my-2">
+            <div id="lyricsFullContainer" class="lyrics-scroll relative flex-1 overflow-y-auto py-8 space-y-5 my-2 pr-1">
                 <p class="text-white/70 text-xl font-bold">Carregando letra...</p>
             </div>
 
@@ -243,6 +243,6 @@
         </div>
     </div>
 
-    <script type="module" src="js/main.js?v=41"></script>
+    <script type="module" src="js/main.js?v=42"></script>
 </body>
 </html>

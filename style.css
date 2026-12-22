@@ -40,7 +40,6 @@ body {
 .lyrics-scroll {
     scrollbar-width: none;
     -ms-overflow-style: none;
-    scroll-behavior: smooth;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
     padding-top: 0.75rem;
@@ -54,10 +53,12 @@ body {
 .lyric-line {
     background: transparent;
     border: none;
-    padding: 2px 0;
+    padding: 2px 6px 2px 0;
     cursor: pointer;
     line-height: 1.35;
     font-weight: 700;
+    max-width: 100%;
+    word-wrap: break-word;
 }
 
 .lyric-line-preview {
@@ -73,7 +74,7 @@ body {
 .lyric-line.active {
     color: #ffffff;
     opacity: 1;
-    transform: scale(1.03);
+    transform: scale(1.02);
     text-shadow: 0 2px 18px rgba(255, 255, 255, 0.25);
 }
 
@@ -83,7 +84,7 @@ body {
 }
 
 .lyric-line.upcoming {
-    color: rgba(0, 0, 0, 0.48);
+    color: rgba(255, 255, 255, 0.48);
     text-shadow: none;
 }
 

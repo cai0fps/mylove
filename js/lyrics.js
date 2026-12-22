@@ -78,9 +78,24 @@ function writeOfflineCache(songSrc, payload) {
     }
 }
 
+const inFlightRequests = new Map();
+
 async function fetchFromLrclib(song) {
     if (!song || !song.title) return null;
 
+    if (song.src && inFlightRequests.has(song.src)) {
+        return inFlightRequests.get(song.src);
+    }
+
+    const promise = fetchFromLrclibUncached(song).finally(() => {
+        if (song.src) inFlightRequests.delete(song.src);
+    });
+
+    if (song.src) inFlightRequests.set(song.src, promise);
+    return promise;
+}
+
+async function fetchFromLrclibUncached(song) {
     const cleanArtist = (song.artist || '').split('&')[0].split(',')[0].trim();
     const headers = { 'Lrclib-Client': 'MyLove/1.0' };
 
@@ -257,9 +272,16 @@ export function initLyrics(lyricsData, allSongs = []) {
         currentLines = [];
         currentIsSynced = false;
         activeLineIndex = -1;
-        const html = `<p class="text-white/80 text-base font-medium leading-relaxed">${msg}</p>`;
-        previewContainer.innerHTML = html;
-        fullContainer.innerHTML = html;
+        const makeMsg = () => {
+            const p = document.createElement('p');
+            p.className = 'text-white/80 text-base font-medium leading-relaxed';
+            p.textContent = msg;
+            return p;
+        };
+        previewContainer.innerHTML = '';
+        fullContainer.innerHTML = '';
+        previewContainer.appendChild(makeMsg());
+        fullContainer.appendChild(makeMsg());
     }
 
     async function loadLyricsForSong(song) {
@@ -369,11 +391,22 @@ export function initLyrics(lyricsData, allSongs = []) {
     }
 
     function scrollActiveIntoView(container, index, isFull) {
-        if (index < 0 || !container.children[index]) return;
+        if (!container) return;
         if (isFull && userScrolling) return;
 
+        if (index < 0 || !container.children[index]) {
+            container.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
         const activeEl = container.children[index];
-        const targetTop = activeEl.offsetTop - (container.clientHeight * (isFull ? 0.35 : 0.30));
+        const containerRect = container.getBoundingClientRect();
+        if (containerRect.height === 0) return;
+
+        const activeRect = activeEl.getBoundingClientRect();
+        const relativeTop = (activeRect.top - containerRect.top) + container.scrollTop;
+        const targetTop = relativeTop - ((container.clientHeight - activeRect.height) * (isFull ? 0.38 : 0.35));
+
         container.scrollTo({
             top: Math.max(0, targetTop),
             behavior: 'smooth'
