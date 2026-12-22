@@ -17,9 +17,15 @@ export function initUI(config) {
         }
     }
 
+    const isDay9 = new Date().getDate() === 9;
+    if (isDay9) {
+        const title = document.getElementById('overlayTitle');
+        if (title) title.innerText = "Feliz nosso dia! 🥹❤️";
+    }
+
     const overlay = document.getElementById('overlay');
     const btnStartSite = document.getElementById('btnStartSite');
-    
+
     if (btnStartSite) {
         btnStartSite.addEventListener('click', () => {
             const audio = document.getElementById('audioPlayer');
@@ -30,20 +36,30 @@ export function initUI(config) {
                 overlay.style.opacity = '0';
                 setTimeout(() => {
                     overlay.style.display = 'none';
-                }, 1000);
+                    // Exibe o popup do dia 9 APÓS entrar, para não bloquear o botão que libera o áudio
+                    if (isDay9) {
+                        showDay9Surprise();
+                    }
+                }, 700);
+            } else if (isDay9) {
+                showDay9Surprise();
             }
         });
     }
 
     const btnToggleMessage = document.getElementById('btnToggleMessage');
     if (btnToggleMessage) {
-        btnToggleMessage.addEventListener('click', function() {
+        let isExpanded = false;
+        btnToggleMessage.addEventListener('click', function () {
             const container = document.getElementById('messageContainer');
             if (!container) return;
-            const isExpanded = container.classList.contains('max-h-[1000px]');
-            container.classList.toggle('max-h-40', isExpanded);
-            container.classList.toggle('max-h-[1000px]', !isExpanded);
-            this.innerText = isExpanded ? "Ler tudo" : "Recolher";
+            isExpanded = !isExpanded;
+            if (isExpanded) {
+                container.style.maxHeight = `${container.scrollHeight}px`;
+            } else {
+                container.style.maxHeight = '';
+            }
+            this.innerText = isExpanded ? "Recolher" : "Ler tudo";
         });
     }
 
@@ -52,6 +68,12 @@ export function initUI(config) {
     const btnSecret = document.getElementById('btnSecret');
     const btnCloseSecret = document.getElementById('btnCloseSecret');
 
+    function closeSecretModal() {
+        if (!secretModal) return;
+        secretModal.classList.add('hidden');
+        secretModal.classList.remove('flex');
+    }
+
     if (btnSecret && secretModal) {
         btnSecret.addEventListener('click', () => {
             secretModal.classList.remove('hidden');
@@ -59,19 +81,14 @@ export function initUI(config) {
         });
     }
 
-    if (btnCloseSecret && secretModal) {
-        btnCloseSecret.addEventListener('click', () => {
-            secretModal.classList.add('hidden');
-            secretModal.classList.remove('flex');
-        });
+    if (btnCloseSecret) {
+        btnCloseSecret.addEventListener('click', closeSecretModal);
     }
 
-    // Fechar modal de segredo ao clicar no fundo escuro
     if (secretModal) {
         secretModal.addEventListener('click', (e) => {
             if (e.target === secretModal) {
-                secretModal.classList.add('hidden');
-                secretModal.classList.remove('flex');
+                closeSecretModal();
             }
         });
     }
@@ -81,9 +98,8 @@ export function initUI(config) {
     if (btnLove) {
         const heartIcon = btnLove.querySelector('i');
         const savedLike = localStorage.getItem('mylove_liked');
-        // Se ainda não houver valor salvo, padrão é curtido (true)
         const isLiked = savedLike !== null ? savedLike === 'true' : true;
-        
+
         if (heartIcon) {
             if (isLiked) {
                 heartIcon.classList.remove('far', 'text-white');
@@ -126,7 +142,17 @@ export function initUI(config) {
         });
     }
 
-    checkDay9Surprise();
+    // Fecha modais simples com ESC
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (secretModal && !secretModal.classList.contains('hidden')) {
+                closeSecretModal();
+            }
+            if (day9Popup && !day9Popup.classList.contains('hidden')) {
+                closeDay9Popup();
+            }
+        }
+    });
 }
 
 export function loveExplosion() {
@@ -141,33 +167,28 @@ function createHeart() {
     heart.innerHTML = '❤️';
     heart.style.left = (Math.random() * 92 + 4) + 'vw';
     heart.style.bottom = '-10vh';
-    
+
     const size = Math.random() * 20 + 20;
     heart.style.fontSize = `${size}px`;
-    
-    const duration = Math.random() * 2 + 3; // 3 a 5 segundos
+
+    const duration = Math.random() * 2 + 3;
     heart.style.animationDuration = `${duration}s`;
-    
+
     document.body.appendChild(heart);
     setTimeout(() => heart.remove(), duration * 1000 + 100);
 }
 
-function checkDay9Surprise() {
-    if (new Date().getDate() === 9) {
-        const title = document.getElementById('overlayTitle');
-        if (title) title.innerText = "Feliz nosso dia! 🥹❤️";
-        
-        const popup = document.getElementById('day9Popup');
-        const card = document.getElementById('day9Card');
-        if (popup && card) {
-            popup.classList.remove('hidden');
-            popup.classList.add('flex');
-            setTimeout(() => {
-                popup.classList.replace('opacity-0', 'opacity-100');
-                card.classList.replace('scale-95', 'scale-100');
-                loveExplosion();
-            }, 100);
-        }
+function showDay9Surprise() {
+    const popup = document.getElementById('day9Popup');
+    const card = document.getElementById('day9Card');
+    if (popup && card) {
+        popup.classList.remove('hidden');
+        popup.classList.add('flex');
+        setTimeout(() => {
+            popup.classList.replace('opacity-0', 'opacity-100');
+            card.classList.replace('scale-95', 'scale-100');
+            loveExplosion();
+        }, 100);
     }
 }
 

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
     <meta name="description" content="Nossa história, memórias e músicas.">
     <meta property="og:title" content="MyLove - Nossa História">
@@ -20,6 +20,9 @@
     <link rel="icon" href="tela-inicial/nova.jpg" type="image/jpeg">
     <link rel="apple-touch-icon" sizes="180x180" href="tela-inicial/nova.jpg">
     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
@@ -36,7 +39,7 @@
         <div class="absolute inset-0 bg-black/60"></div>
     </div>
 
-    <div id="overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center transition-opacity duration-1000 bg-black/40 backdrop-blur-sm">
+    <div id="overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center transition-opacity duration-700 bg-black/40 backdrop-blur-sm">
         <div class="relative z-10 text-center animate-float p-10 md:p-14 rounded-[2.5rem] bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_0_rgba(255,105,180,0.15)] max-w-[85%] w-full mx-auto">
             <div class="relative inline-block mb-4">
                 <div class="absolute inset-0 bg-red-500 blur-xl opacity-50 rounded-full animate-pulse will-change-transform"></div>
@@ -58,18 +61,18 @@
             </div>
             
             <div class="flex justify-between items-end mt-2">
-                <div>
+                <div class="min-w-0 pr-2">
                     <div class="flex items-center gap-2">
-                        <h2 id="songTitle" class="text-2xl font-bold text-white drop-shadow-md">Carregando...</h2>
-                        <i class="fas fa-check-circle text-blue-400 text-lg"></i>
+                        <h2 id="songTitle" class="text-2xl font-bold text-white drop-shadow-md truncate">Carregando...</h2>
+                        <i class="fas fa-check-circle text-blue-400 text-lg shrink-0"></i>
                     </div>
-                    <p id="songArtist" class="text-gray-300 text-sm">Aguarde</p>
+                    <p id="songArtist" class="text-gray-300 text-sm truncate">Aguarde</p>
                 </div>
-                <button id="btnLoveExplosion" aria-label="Explosão de corações" class="hover:scale-125 transition-transform active:scale-90"><i class="fas fa-heart text-2xl text-pink-500"></i></button>
+                <button id="btnLoveExplosion" aria-label="Explosão de corações" class="hover:scale-125 transition-transform active:scale-90 shrink-0"><i class="fas fa-heart text-2xl text-pink-500"></i></button>
             </div>
             
             <div class="w-full group mt-1">
-                <button id="progressBarContainer" aria-label="Avançar música" class="w-full bg-black/40 h-1.5 rounded-full overflow-hidden group-hover:h-2 transition-all border border-white/5 block">
+                <button id="progressBarContainer" role="slider" aria-label="Avançar música" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="w-full bg-black/40 h-1.5 rounded-full overflow-hidden group-hover:h-2 transition-all border border-white/5 block touch-none">
                     <div id="progressBar" class="bg-white h-full w-0 rounded-full relative shadow-[0_0_10px_rgba(255,255,255,0.8)] pointer-events-none"></div>
                 </button>
                 <div class="flex justify-between text-xs text-gray-300 mt-2 font-mono opacity-80">
@@ -86,6 +89,25 @@
                 <button id="btnNext" aria-label="Próxima" class="hover:scale-110 transition"><i class="fas fa-step-forward text-white text-2xl pointer-events-none"></i></button>
                 <button id="btnRepeat" aria-label="Repetir" class="text-gray-400 hover:text-white transition"><i class="fas fa-redo text-lg pointer-events-none"></i></button>
             </nav>
+        </section>
+
+        <section id="lyricsCard" class="rounded-3xl p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] border border-white/15 cursor-pointer transition-all duration-700" style="background: linear-gradient(160deg, #9b2242 0%, #121212 140%);">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-base text-white tracking-tight flex items-center gap-2">
+                    <i class="fas fa-quote-left text-white/70 text-sm"></i>
+                    Letra
+                </h3>
+                <button id="btnExpandLyrics" type="button" aria-label="Expandir letra" class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center text-white transition-colors">
+                    <i class="fas fa-expand-alt text-xs"></i>
+                </button>
+            </div>
+            <div id="lyricsPreview" class="lyrics-scroll max-h-52 overflow-y-auto pr-1 space-y-2.5">
+                <p class="text-white/70 text-base font-medium">Carregando letra...</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-widest text-white/60 font-semibold">Sincronizada</span>
+                <span class="text-xs font-semibold text-white/90">Toque para expandir</span>
+            </div>
         </section>
 
         <section class="rounded-3xl p-5 mt-2 bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)]">
@@ -132,15 +154,65 @@
         </section>
     </main>
 
+    <!-- Tela cheia de Letras estilo Spotify -->
+    <div id="lyricsModal" class="fixed inset-0 z-[55] hidden flex-col opacity-0 transition-opacity duration-300">
+        <div id="lyricsModalBg" class="absolute inset-0 transition-colors duration-700" style="background: linear-gradient(180deg, #9b2242 0%, #0d0d0d 120%);"></div>
+        <div class="relative z-10 flex flex-col h-full max-w-md w-full mx-auto px-6 pt-6 pb-8">
+            <header class="flex items-center justify-between gap-4 pb-4 border-b border-white/10">
+                <button id="btnCloseLyrics" type="button" aria-label="Fechar letras" class="w-10 h-10 rounded-full bg-black/25 hover:bg-black/45 flex items-center justify-center text-white transition-colors shrink-0">
+                    <i class="fas fa-chevron-down text-base"></i>
+                </button>
+                <div class="text-center min-w-0 flex-1">
+                    <h2 id="lyricsModalTitle" class="text-base font-bold text-white truncate">Carregando...</h2>
+                    <p id="lyricsModalArtist" class="text-xs text-white/75 truncate">Aguarde</p>
+                </div>
+                <div class="w-10 h-10 shrink-0"></div>
+            </header>
+
+            <div id="lyricsFullContainer" class="lyrics-scroll flex-1 overflow-y-auto py-8 space-y-5 my-2">
+                <p class="text-white/70 text-xl font-bold">Carregando letra...</p>
+            </div>
+
+            <footer class="pt-4 border-t border-white/10">
+                <button id="lyricsProgressContainer" type="button" aria-label="Avançar música" class="w-full bg-white/20 h-1.5 rounded-full overflow-hidden block cursor-pointer">
+                    <div id="lyricsProgressBar" class="bg-white h-full w-0 rounded-full pointer-events-none"></div>
+                </button>
+                <div class="flex justify-between text-[11px] text-white/75 mt-1.5 font-mono">
+                    <span id="lyricsCurrentTime">0:00</span>
+                    <span id="lyricsTotalDuration">0:00</span>
+                </div>
+                <div class="flex items-center justify-center gap-8 mt-3">
+                    <button id="btnLyricsPrev" type="button" aria-label="Anterior" class="text-white/90 hover:text-white hover:scale-110 transition">
+                        <i class="fas fa-step-backward text-2xl"></i>
+                    </button>
+                    <button id="btnLyricsPlay" type="button" aria-label="Play/Pause" class="w-14 h-14 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform shadow-lg">
+                        <i id="lyricsPlayIcon" class="fas fa-play text-black text-xl ml-1"></i>
+                    </button>
+                    <button id="btnLyricsNext" type="button" aria-label="Próxima" class="text-white/90 hover:text-white hover:scale-110 transition">
+                        <i class="fas fa-step-forward text-2xl"></i>
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
     <div id="wrappedScreen" class="fixed inset-0 z-50 bg-black hidden flex-col items-center justify-center">
         <div class="story-container relative w-full h-full max-w-md bg-black">
             <div class="absolute top-2 left-0 w-full px-2 flex gap-1 z-20" id="progressContainer"></div>
             <div class="absolute top-6 left-0 w-full px-4 flex justify-between items-center z-20 text-white drop-shadow-md">
                 <div class="flex items-center gap-2">
                     <img src="tela-inicial/nova.jpg" alt="Avatar" loading="lazy" class="w-8 h-8 rounded-full border border-white">
-                    <span class="font-bold text-sm">Nossa Retrospectiva</span>
+                    <div class="flex flex-col leading-tight">
+                        <span class="font-bold text-sm">Nossa Retrospectiva</span>
+                        <span id="storyCounter" class="text-[11px] text-white/75 font-mono">1 / 1</span>
+                    </div>
                 </div>
-                <button id="btnCloseWrapped" class="text-xl px-2"><i class="fas fa-times"></i></button>
+                <div class="flex items-center gap-2">
+                    <button id="btnMuteStory" type="button" aria-label="Silenciar/Ativar som" class="hidden w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 items-center justify-center text-sm transition-colors">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button id="btnCloseWrapped" type="button" aria-label="Fechar Wrapped" class="text-xl px-2"><i class="fas fa-times"></i></button>
+                </div>
             </div>
             <div class="w-full h-full flex items-center justify-center bg-gray-900">
                 <img id="storyImage" src="" alt="Story" loading="lazy" decoding="async" class="w-full h-full object-cover hidden no-select">
@@ -174,8 +246,3 @@
     <script type="module" src="js/main.js"></script>
 </body>
 </html>
-
-
-
-
-

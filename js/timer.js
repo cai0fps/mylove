@@ -1,6 +1,17 @@
 export function initTimer(startDateString) {
     const startDate = new Date(startDateString);
-    
+    if (isNaN(startDate.getTime())) {
+        console.warn('Data inicial inválida para o timer:', startDateString);
+        return;
+    }
+
+    const elYears = document.getElementById('years');
+    const elMonths = document.getElementById('months');
+    const elDays = document.getElementById('days');
+    const elHours = document.getElementById('hours');
+    const elMinutes = document.getElementById('minutes');
+    const elSeconds = document.getElementById('seconds');
+
     function updateCounter() {
         const now = new Date();
         if (now < startDate) return;
@@ -25,7 +36,6 @@ export function initTimer(startDateString) {
             days--;
         }
         if (days < 0) {
-            // Dias no mês anterior
             const prevMonthDate = new Date(now.getFullYear(), now.getMonth(), 0);
             days += prevMonthDate.getDate();
             months--;
@@ -35,13 +45,6 @@ export function initTimer(startDateString) {
             years--;
         }
 
-        const elYears = document.getElementById('years');
-        const elMonths = document.getElementById('months');
-        const elDays = document.getElementById('days');
-        const elHours = document.getElementById('hours');
-        const elMinutes = document.getElementById('minutes');
-        const elSeconds = document.getElementById('seconds');
-
         if (elYears) elYears.innerText = years;
         if (elMonths) elMonths.innerText = months;
         if (elDays) elDays.innerText = days;
@@ -49,7 +52,7 @@ export function initTimer(startDateString) {
         if (elMinutes) elMinutes.innerText = minutes;
         if (elSeconds) elSeconds.innerText = seconds;
     }
-    
+
     setInterval(updateCounter, 1000);
     updateCounter();
 }

@@ -1,38 +1,25 @@
 /* Correção definitiva para altura em WebViews (iOS/Android) */
 html, body {
     height: 100%;
-    margin: 0; padding: 0;
+    margin: 0;
+    padding: 0;
 }
 
 .custom-body-height {
     min-height: 100vh;
     min-height: -webkit-fill-available;
     min-height: 100dvh;
+    padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
 }
 
 html {
     height: -webkit-fill-available;
 }
 
-body { 
-    font-family: 'Inter', sans-serif; 
-    color: white; 
-    
-    /* Fundo Gradual Animado */
-    background: linear-gradient(-45deg, #4A00E0, #8E2DE2, #00C9FF, #92FE9D); 
-    background-size: 400% 400%; 
-    animation: gradientBG 10s ease infinite;
-}
-
-/* Fallback de Efeito Vidro para Safari e WebViews */
-* {
-    -webkit-backdrop-filter: inherit;
-}
-
-@keyframes gradientBG {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: white;
+    background-color: #000000;
 }
 
 /* Scrollbar Personalizada */
@@ -40,19 +27,77 @@ body {
 .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.1); }
 .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.4); border-radius: 10px; }
 
-/* Animação do Player de Música */
-@keyframes progress { 
-    0% { width: 0%; } 100% { width: 100%; } 
-}
-.animate-progress { animation: progress 210s linear infinite; }
-
 /* Efeito Vidro (Glassmorphism) Global */
-.glass-card { 
+.glass-card {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2); 
+    border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* --- ESTILOS DAS LETRAS (ESTILO SPOTIFY) --- */
+.lyrics-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    padding-top: 0.75rem;
+    padding-bottom: 1rem;
+}
+
+.lyrics-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.lyric-line {
+    background: transparent;
+    border: none;
+    padding: 2px 0;
+    cursor: pointer;
+    line-height: 1.35;
+    font-weight: 700;
+}
+
+.lyric-line-preview {
+    font-size: 1.15rem;
+}
+
+.lyric-line-full {
+    font-size: 1.6rem;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+}
+
+.lyric-line.active {
+    color: #ffffff;
+    opacity: 1;
+    transform: scale(1.03);
+    text-shadow: 0 2px 18px rgba(255, 255, 255, 0.25);
+}
+
+.lyric-line.past {
+    color: rgba(255, 255, 255, 0.45);
+    opacity: 0.85;
+}
+
+.lyric-line.upcoming {
+    color: rgba(0, 0, 0, 0.48);
+    text-shadow: none;
+}
+
+#lyricsModal .lyric-line.upcoming {
+    color: rgba(255, 255, 255, 0.38);
+}
+
+#lyricsCard .lyric-line.upcoming {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.lyric-line:hover {
+    color: #ffffff;
+    opacity: 1;
 }
 
 /* --- ESTILOS DO WRAPPED / STORIES --- */
@@ -90,9 +135,9 @@ body {
 .heart-bg {
     position: fixed;
     bottom: -10vh;
-    color: #ff4757; 
+    color: #ff4757;
     font-size: 25px;
-    z-index: 100; 
+    z-index: 100;
     animation: floatUp linear forwards;
     pointer-events: none;
     text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
@@ -112,4 +157,3 @@ body {
     user-select: none;
     outline: none;
 }
-

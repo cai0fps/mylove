@@ -7,10 +7,17 @@ export function initWrapped(stories) {
     const storyVideo = document.getElementById('storyVideo');
     const progressContainer = document.getElementById('progressContainer');
     const captionText = document.getElementById('captionText');
+    const storyCounter = document.getElementById('storyCounter');
+    const btnMuteStory = document.getElementById('btnMuteStory');
     const btnStartWrapped = document.getElementById('btnStartWrapped');
     const btnCloseWrapped = document.getElementById('btnCloseWrapped');
-    
+    const leftZone = document.getElementById('leftZone');
+    const rightZone = document.getElementById('rightZone');
+
+    if (!wrappedScreen || !mainScreen || !btnStartWrapped || !btnCloseWrapped) return;
+
     let currentIndex = 0;
+    let isOpen = false;
     let storyTimer = null;
     let animationDelayTimer = null;
     let isPaused = false;
@@ -20,15 +27,87 @@ export function initWrapped(stories) {
     let isHolding = false;
     let videoPlayPromise = null;
     let wasAudioPlayingBefore = false;
+    let isMuted = false;
 
     btnStartWrapped.addEventListener('click', startWrapped);
     btnCloseWrapped.addEventListener('click', closeWrapped);
 
+    if (btnMuteStory && storyVideo) {
+        btnMuteStory.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isMuted = !isMuted;
+            storyVideo.muted = isMuted;
+            const icon = btnMuteStory.querySelector('i');
+            if (icon) {
+                icon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+            }
+        });
+    }
+
+    // Configura controles uma única vez (sem cloneNode repetido)
+    function handlePointerDown() {
+        isHolding = false;
+        holdTimer = setTimeout(() => {
+            isHolding = true;
+            pauseStory();
+        }, 200);
+    }
+
+    function handlePointerUp(action) {
+        clearTimeout(holdTimer);
+        if (isHolding) {
+            resumeStory();
+        } else {
+            if (action === 'next') nextStory();
+            else prevStory();
+        }
+        isHolding = false;
+    }
+
+    function handlePointerCancelOrLeave() {
+        clearTimeout(holdTimer);
+        if (isHolding) {
+            resumeStory();
+        }
+        isHolding = false;
+    }
+
+    if (leftZone) {
+        leftZone.addEventListener('pointerdown', handlePointerDown);
+        leftZone.addEventListener('pointerup', () => handlePointerUp('prev'));
+        leftZone.addEventListener('pointercancel', handlePointerCancelOrLeave);
+        leftZone.addEventListener('pointerleave', handlePointerCancelOrLeave);
+    }
+
+    if (rightZone) {
+        rightZone.addEventListener('pointerdown', handlePointerDown);
+        rightZone.addEventListener('pointerup', () => handlePointerUp('next'));
+        rightZone.addEventListener('pointercancel', handlePointerCancelOrLeave);
+        rightZone.addEventListener('pointerleave', handlePointerCancelOrLeave);
+    }
+
+    // Atalhos de teclado no desktop
+    document.addEventListener('keydown', (e) => {
+        if (!isOpen) return;
+        if (e.key === 'Escape') {
+            closeWrapped();
+        } else if (e.key === 'ArrowRight') {
+            nextStory();
+        } else if (e.key === 'ArrowLeft') {
+            prevStory();
+        } else if (e.key === ' ') {
+            e.preventDefault();
+            if (isPaused) resumeStory();
+            else pauseStory();
+        }
+    });
+
     function startWrapped() {
+        isOpen = true;
         mainScreen.style.display = 'none';
         wrappedScreen.classList.remove('hidden');
         wrappedScreen.classList.add('flex');
-        
+
         // Pausar música principal ao abrir stories e lembrar status
         const audio = document.getElementById('audioPlayer');
         if (audio && !audio.paused) {
@@ -37,13 +116,13 @@ export function initWrapped(stories) {
         } else {
             wasAudioPlayingBefore = false;
         }
-        
+
         initProgressBars();
-        setupStoryControls();
         showStory(0);
     }
 
     function closeWrapped() {
+        isOpen = false;
         clearTimeout(storyTimer);
         clearTimeout(animationDelayTimer);
         clearTimeout(holdTimer);
@@ -53,6 +132,7 @@ export function initWrapped(stories) {
         if (storyVideo) {
             storyVideo.onended = null;
             storyVideo.onplaying = null;
+            storyVideo.onerror = null;
             if (videoPlayPromise !== undefined && videoPlayPromise !== null) {
                 videoPlayPromise.then(() => {
                     storyVideo.pause();
@@ -70,6 +150,8 @@ export function initWrapped(stories) {
         }
 
         if (storyImage) {
+            storyImage.onload = null;
+            storyImage.onerror = null;
             storyImage.src = '';
         }
 
@@ -98,18 +180,31 @@ export function initWrapped(stories) {
         });
     }
 
+    function preloadNextImage(index) {
+        const next = stories[index + 1];
+        if (next && next.type === 'image' && next.src) {
+            const img = new Image();
+            img.src = next.src;
+        }
+    }
+
     function showStory(index) {
         if (index >= stories.length) {
             closeWrapped();
             return;
         }
         if (index < 0) index = 0;
-        
+
         clearTimeout(storyTimer);
         clearTimeout(animationDelayTimer);
         isPaused = false;
         currentIndex = index;
         const story = stories[index];
+        const fallbackDuration = (story.duration && story.duration > 0) ? story.duration : 5000;
+
+        if (storyCounter) {
+            storyCounter.textContent = `${index + 1} / ${stories.length}`;
+        }
 
         stories.forEach((_, i) => {
             const fill = document.getElementById(`progress-${i}`);
@@ -123,10 +218,22 @@ export function initWrapped(stories) {
             captionText.innerText = story.caption || '';
         }
 
-        if (story.type === 'image') {
-            storyVideo.classList.add('hidden');
+        // Limpa callbacks antigos para evitar disparos fora de ordem
+        if (storyImage) {
+            storyImage.onload = null;
+            storyImage.onerror = null;
+        }
+        if (storyVideo) {
             storyVideo.onended = null;
             storyVideo.onplaying = null;
+            storyVideo.onerror = null;
+        }
+
+        preloadNextImage(index);
+
+        if (story.type === 'image') {
+            if (btnMuteStory) btnMuteStory.classList.add('hidden');
+            storyVideo.classList.add('hidden');
 
             if (videoPlayPromise !== undefined && videoPlayPromise !== null) {
                 videoPlayPromise.then(() => storyVideo.pause()).catch(() => {});
@@ -135,40 +242,58 @@ export function initWrapped(stories) {
             }
 
             storyImage.classList.remove('hidden');
+
+            storyImage.onload = () => {
+                if (currentIndex === index && isOpen) animateBar(fallbackDuration);
+            };
+            storyImage.onerror = () => {
+                console.warn('Erro ao carregar imagem do story:', story.src);
+                if (currentIndex === index && isOpen) animateBar(2500);
+            };
             storyImage.src = story.src;
 
-            // Inicia barra quando a imagem já estiver em cache ou ao carregar
-            if (storyImage.complete) {
-                animateBar(story.duration);
-            } else {
-                storyImage.onload = () => animateBar(story.duration);
+            if (storyImage.complete && storyImage.naturalWidth > 0) {
+                storyImage.onload = null;
+                animateBar(fallbackDuration);
             }
         } else {
+            if (btnMuteStory) btnMuteStory.classList.remove('hidden');
             storyImage.classList.add('hidden');
             storyVideo.classList.remove('hidden');
+            storyVideo.muted = isMuted;
             storyVideo.src = story.src;
             storyVideo.currentTime = 0;
-            
-            // Avança automaticamente quando o vídeo terminar
+
+            let barStarted = false;
+
             storyVideo.onended = () => {
-                nextStory();
+                if (currentIndex === index && isOpen) nextStory();
             };
 
-            // Inicia o progresso apenas quando o vídeo de fato começar a reproduzir
             storyVideo.onplaying = () => {
-                const duration = (story.duration && story.duration > 0) 
-                    ? story.duration 
-                    : (storyVideo.duration ? storyVideo.duration * 1000 : 5000);
+                if (barStarted || currentIndex !== index || !isOpen) return;
+                barStarted = true;
+                const duration = (story.duration && story.duration > 0)
+                    ? story.duration
+                    : (storyVideo.duration && isFinite(storyVideo.duration) ? storyVideo.duration * 1000 : 5000);
                 animateBar(duration);
+            };
+
+            storyVideo.onerror = () => {
+                console.warn('Erro ao carregar vídeo do story:', story.src);
+                if (currentIndex === index && isOpen && !barStarted) {
+                    barStarted = true;
+                    animateBar(2500);
+                }
             };
 
             videoPlayPromise = storyVideo.play();
             if (videoPlayPromise !== undefined && videoPlayPromise !== null) {
                 videoPlayPromise.catch(e => {
-                    if (e.name !== 'AbortError') {
+                    if (e.name !== 'AbortError' && !barStarted && currentIndex === index && isOpen) {
                         console.log("Erro vídeo:", e);
-                        // Se o vídeo não tocar, continua com o timer normal
-                        animateBar(story.duration);
+                        barStarted = true;
+                        animateBar(fallbackDuration);
                     }
                 });
             }
@@ -206,7 +331,7 @@ export function initWrapped(stories) {
 
         const elapsed = Date.now() - storyStartTime;
         storyRemainingTime = Math.max(0, storyRemainingTime - elapsed);
-        
+
         if (stories[currentIndex].type === 'video' && !storyVideo.paused) {
             if (videoPlayPromise !== undefined && videoPlayPromise !== null) {
                 videoPlayPromise.then(() => storyVideo.pause()).catch(() => {});
@@ -214,7 +339,7 @@ export function initWrapped(stories) {
                 storyVideo.pause();
             }
         }
-        
+
         const fill = document.getElementById(`progress-${currentIndex}`);
         if (fill) {
             const computedWidth = window.getComputedStyle(fill).width;
@@ -226,7 +351,7 @@ export function initWrapped(stories) {
     function resumeStory() {
         if (!isPaused) return;
         isPaused = false;
-        
+
         if (stories[currentIndex].type === 'video') {
             videoPlayPromise = storyVideo.play();
             if (videoPlayPromise !== undefined && videoPlayPromise !== null) {
@@ -235,7 +360,7 @@ export function initWrapped(stories) {
                 });
             }
         }
-        
+
         const fill = document.getElementById(`progress-${currentIndex}`);
         if (fill) {
             fill.style.transition = `width ${storyRemainingTime}ms linear`;
@@ -245,52 +370,6 @@ export function initWrapped(stories) {
         storyTimer = setTimeout(() => {
             nextStory();
         }, storyRemainingTime);
-    }
-
-    function setupStoryControls() {
-        const leftZone = document.getElementById('leftZone');
-        const rightZone = document.getElementById('rightZone');
-        if (!leftZone || !rightZone) return;
-
-        function handlePointerDown(e) {
-            isHolding = false;
-            holdTimer = setTimeout(() => {
-                isHolding = true;
-                pauseStory();
-            }, 200);
-        }
-
-        function handlePointerUp(action) {
-            clearTimeout(holdTimer);
-            if (isHolding) {
-                resumeStory();
-            } else {
-                if (action === 'next') nextStory();
-                else prevStory();
-            }
-            isHolding = false;
-        }
-
-        function handlePointerCancel() {
-            clearTimeout(holdTimer);
-            if (isHolding) {
-                resumeStory();
-            }
-            isHolding = false;
-        }
-
-        leftZone.replaceWith(leftZone.cloneNode(true));
-        rightZone.replaceWith(rightZone.cloneNode(true));
-        const newLeft = document.getElementById('leftZone');
-        const newRight = document.getElementById('rightZone');
-
-        newLeft.addEventListener('pointerdown', handlePointerDown);
-        newLeft.addEventListener('pointerup', () => handlePointerUp('prev'));
-        newLeft.addEventListener('pointercancel', handlePointerCancel);
-
-        newRight.addEventListener('pointerdown', handlePointerDown);
-        newRight.addEventListener('pointerup', () => handlePointerUp('next'));
-        newRight.addEventListener('pointercancel', handlePointerCancel);
     }
 
     function nextStory() {

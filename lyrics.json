@@ -1,0 +1,111 @@
+{
+  "_instrucoes": "Edite o campo 'lines' de cada música com os versos e o tempo exato em segundos (ex: 12.5 = 0:12.5). As letras sincronizam automaticamente com o áudio.",
+  "videoplayback7.mp3": {
+    "title": "Amor Meu Grande Amor",
+    "color": "#9b2242",
+    "lines": [
+      { "time": 0, "text": "♪ Amor Meu Grande Amor ♪" },
+      { "time": 6, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 12, "text": "Cada linha acompanha o tempo da música" },
+      { "time": 18, "text": "Toque em qualquer frase para pular para esse momento ❤️" },
+      { "time": 26, "text": "Para editar: abra lyrics.json e ajuste 'time' e 'text'" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback.weba": {
+    "title": "Sonha Comigo",
+    "color": "#1e3a5f",
+    "lines": [
+      { "time": 0, "text": "♪ Sonha Comigo ♪" },
+      { "time": 6, "text": "Nossa música tocando bem pertinho" },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "Toque em qualquer linha para avançar o áudio 🎶" },
+      { "time": 26, "text": "Feito com amor para vocês dois" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback2.webm": {
+    "title": "Nosso Amor",
+    "color": "#6b21a8",
+    "lines": [
+      { "time": 0, "text": "♪ Nosso Amor ♪" },
+      { "time": 6, "text": "5km ou o mundo inteiro, sempre você" },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "O destaque muda automaticamente conforme a música toca" },
+      { "time": 26, "text": "Toque para pular para o trecho desejado ✨" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback9.mp3": {
+    "title": "Eu vou te ser sincero",
+    "color": "#7c2d12",
+    "lines": [
+      { "time": 0, "text": "♪ Eu vou te ser sincero ♪" },
+      { "time": 6, "text": "Quero te ver de branco..." },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "Ajuste os tempos em segundos (ex: 45.2)" },
+      { "time": 26, "text": "Cada verso em sincronia com o seu amor 💍" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback8.mp3": {
+    "title": "Eu vejo você longe",
+    "color": "#0f5132",
+    "lines": [
+      { "time": 0, "text": "♪ Eu vejo você longe ♪" },
+      { "time": 6, "text": "E quero você perto..." },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "Toque em uma linha para navegar pela música" },
+      { "time": 26, "text": "Nossa história em forma de canção ❤️" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback3.webm": {
+    "title": "Para Sempre",
+    "color": "#3730a3",
+    "lines": [
+      { "time": 0, "text": "♪ Para Sempre ♪" },
+      { "time": 6, "text": "Duas metades que se completam" },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "Sincronia automática no modo card e tela cheia" },
+      { "time": 26, "text": "Para sempre com você 🫂" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback4.mp3": {
+    "title": "Conto as horas para estar com você",
+    "color": "#831843",
+    "lines": [
+      { "time": 0, "text": "♪ Conto as horas para estar com você ♪" },
+      { "time": 6, "text": "Longe de você o tempo passa devagar" },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "Toque em qualquer verso para pular o áudio" },
+      { "time": 26, "text": "Cada segundo vale a pena 🥹" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback5.mp3": {
+    "title": "Que Sorte A Nossa",
+    "color": "#115e59",
+    "lines": [
+      { "time": 0, "text": "♪ Que Sorte A Nossa ♪" },
+      { "time": 6, "text": "Tô querendo você..." },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "Que sorte a nossa ter nos encontrado 💖" },
+      { "time": 26, "text": "Personalize os versos e tempos em lyrics.json" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  },
+  "videoplayback6.mp3": {
+    "title": "Pra Sempre Com Você",
+    "color": "#4c1d95",
+    "lines": [
+      { "time": 0, "text": "♪ Pra Sempre Com Você ♪" },
+      { "time": 6, "text": "Nossa música especial" },
+      { "time": 12, "text": "Cole aqui os versos sincronizados em lyrics.json" },
+      { "time": 18, "text": "Acompanhe cada palavra em tempo real" },
+      { "time": 26, "text": "Te amo hoje e sempre 🌌" },
+      { "time": 34, "text": "♪ ♪ ♪" }
+    ]
+  }
+}

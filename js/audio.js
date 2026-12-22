@@ -10,19 +10,38 @@ export function initAudio(songs) {
     const repeatBtn = document.getElementById('btnRepeat');
     const progressBar = document.getElementById('progressBar');
     const progressContainer = document.getElementById('progressBarContainer');
-    
+    const songTitleEl = document.getElementById('songTitle');
+    const songArtistEl = document.getElementById('songArtist');
+    const currentTimeEl = document.getElementById('currentTime');
+    const totalDurationEl = document.getElementById('totalDuration');
+
+    if (!audio || !playBtn || !playIcon) return;
+
     let songIndex = parseInt(localStorage.getItem('mylove_songIndex'), 10);
     if (isNaN(songIndex) || songIndex < 0 || songIndex >= songs.length) {
         songIndex = 0;
     }
-    
-    let isShuffle = false;
-    let isRepeat = false;
+
+    let isShuffle = localStorage.getItem('mylove_shuffle') === 'true';
+    let isRepeat = localStorage.getItem('mylove_repeat') === 'true';
     let lastStorageSave = 0;
+    let isSeeking = false;
+    let pendingLoadedHandler = null;
+
+    // Aplica estado visual inicial de shuffle/repeat
+    if (shuffleBtn) {
+        shuffleBtn.classList.toggle('text-pink-500', isShuffle);
+        shuffleBtn.classList.toggle('text-gray-400', !isShuffle);
+    }
+    if (repeatBtn) {
+        audio.loop = isRepeat;
+        repeatBtn.classList.toggle('text-pink-500', isRepeat);
+        repeatBtn.classList.toggle('text-gray-400', !isRepeat);
+    }
 
     function restoreTime() {
         const savedTime = parseFloat(localStorage.getItem('mylove_currentTime'));
-        if (!isNaN(savedTime) && isFinite(audio.duration) && savedTime < audio.duration) {
+        if (!isNaN(savedTime) && isFinite(audio.duration) && savedTime >= 0 && savedTime < audio.duration) {
             audio.currentTime = savedTime;
         }
     }
@@ -40,23 +59,90 @@ export function initAudio(songs) {
         }
     }
 
-    function loadSong(index) {
+    function updatePositionState() {
+        if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession) {
+            if (isFinite(audio.duration) && audio.duration > 0) {
+                try {
+                    navigator.mediaSession.setPositionState({
+                        duration: audio.duration,
+                        playbackRate: audio.playbackRate,
+                        position: Math.min(audio.currentTime, audio.duration)
+                    });
+                } catch (_) {
+                    // Ignora se navegador não aceitar o estado atual
+                }
+            }
+        }
+    }
+
+    function emitSongChange(song) {
+        window.__myloveCurrentSong = song;
+        document.dispatchEvent(new CustomEvent('mylove:songchange', {
+            detail: { song, index: songIndex }
+        }));
+    }
+
+    function emitTimeUpdate() {
+        document.dispatchEvent(new CustomEvent('mylove:timeupdate', {
+            detail: {
+                currentTime: audio.currentTime,
+                duration: audio.duration
+            }
+        }));
+    }
+
+    function emitPlayState(isPlaying) {
+        document.dispatchEvent(new CustomEvent('mylove:playstate', {
+            detail: { isPlaying }
+        }));
+    }
+
+    function loadSong(index, shouldRestore = false) {
         const song = songs[index];
+        if (!song) return;
+
+        // Evita leak de listener caso o usuário troque de faixa rapidamente
+        if (pendingLoadedHandler) {
+            audio.removeEventListener('loadedmetadata', pendingLoadedHandler);
+            pendingLoadedHandler = null;
+        }
+
         audio.src = song.src;
-        document.getElementById('songTitle').innerText = song.title;
-        document.getElementById('songArtist').innerText = song.artist;
-        
+        if (songTitleEl) songTitleEl.innerText = song.title;
+        if (songArtistEl) songArtistEl.innerText = song.artist;
+        if (progressBar) progressBar.style.width = '0%';
+        if (currentTimeEl) currentTimeEl.innerText = '0:00';
+        if (totalDurationEl) totalDurationEl.innerText = '0:00';
+
         localStorage.setItem('mylove_songIndex', index.toString());
         updateMediaSession(song);
+        emitSongChange(song);
 
-        if (audio.readyState >= 1) {
-            restoreTime();
-        } else {
-            const onLoaded = () => {
+        if (shouldRestore) {
+            if (audio.readyState >= 1) {
                 restoreTime();
-                audio.removeEventListener('loadedmetadata', onLoaded);
+                emitTimeUpdate();
+            } else {
+                pendingLoadedHandler = () => {
+                    restoreTime();
+                    emitTimeUpdate();
+                    updatePositionState();
+                    audio.removeEventListener('loadedmetadata', pendingLoadedHandler);
+                    pendingLoadedHandler = null;
+                };
+                audio.addEventListener('loadedmetadata', pendingLoadedHandler);
+            }
+        } else {
+            pendingLoadedHandler = () => {
+                if (totalDurationEl && isFinite(audio.duration)) {
+                    totalDurationEl.innerText = formatTime(audio.duration);
+                }
+                emitTimeUpdate();
+                updatePositionState();
+                audio.removeEventListener('loadedmetadata', pendingLoadedHandler);
+                pendingLoadedHandler = null;
             };
-            audio.addEventListener('loadedmetadata', onLoaded);
+            audio.addEventListener('loadedmetadata', pendingLoadedHandler);
         }
     }
 
@@ -69,19 +155,17 @@ export function initAudio(songs) {
     }
 
     function nextSong() {
-        if (isShuffle) {
+        if (isShuffle && songs.length > 1) {
             let newIndex = songIndex;
-            if (songs.length > 1) {
-                while (newIndex === songIndex) {
-                    newIndex = Math.floor(Math.random() * songs.length);
-                }
+            while (newIndex === songIndex) {
+                newIndex = Math.floor(Math.random() * songs.length);
             }
             songIndex = newIndex;
         } else {
             songIndex = (songIndex + 1) % songs.length;
         }
         localStorage.setItem('mylove_currentTime', '0');
-        loadSong(songIndex);
+        loadSong(songIndex, false);
         audio.play().catch(e => console.error(e));
     }
 
@@ -94,31 +178,45 @@ export function initAudio(songs) {
         }
         songIndex = (songIndex - 1 + songs.length) % songs.length;
         localStorage.setItem('mylove_currentTime', '0');
-        loadSong(songIndex);
+        loadSong(songIndex, false);
         audio.play().catch(e => console.error(e));
     }
 
     playBtn.addEventListener('click', togglePlay);
-    nextBtn.addEventListener('click', nextSong);
-    prevBtn.addEventListener('click', prevSong);
+    if (nextBtn) nextBtn.addEventListener('click', nextSong);
+    if (prevBtn) prevBtn.addEventListener('click', prevSong);
+
     audio.addEventListener('ended', () => {
         if (!isRepeat) {
             nextSong();
         }
     });
 
-    shuffleBtn.addEventListener('click', () => {
-        isShuffle = !isShuffle;
-        shuffleBtn.classList.toggle('text-pink-500', isShuffle);
-        shuffleBtn.classList.toggle('text-gray-400', !isShuffle);
+    audio.addEventListener('error', () => {
+        console.warn('Erro ao carregar faixa:', songs[songIndex]?.src);
+        if (songArtistEl) {
+            songArtistEl.innerText = 'Erro ao reproduzir faixa';
+        }
     });
 
-    repeatBtn.addEventListener('click', () => {
-        isRepeat = !isRepeat;
-        audio.loop = isRepeat;
-        repeatBtn.classList.toggle('text-pink-500', isRepeat);
-        repeatBtn.classList.toggle('text-gray-400', !isRepeat);
-    });
+    if (shuffleBtn) {
+        shuffleBtn.addEventListener('click', () => {
+            isShuffle = !isShuffle;
+            localStorage.setItem('mylove_shuffle', String(isShuffle));
+            shuffleBtn.classList.toggle('text-pink-500', isShuffle);
+            shuffleBtn.classList.toggle('text-gray-400', !isShuffle);
+        });
+    }
+
+    if (repeatBtn) {
+        repeatBtn.addEventListener('click', () => {
+            isRepeat = !isRepeat;
+            audio.loop = isRepeat;
+            localStorage.setItem('mylove_repeat', String(isRepeat));
+            repeatBtn.classList.toggle('text-pink-500', isRepeat);
+            repeatBtn.classList.toggle('text-gray-400', !isRepeat);
+        });
+    }
 
     audio.addEventListener('play', () => {
         playIcon.classList.replace('fa-play', 'fa-pause');
@@ -126,6 +224,7 @@ export function initAudio(songs) {
         if ('mediaSession' in navigator) {
             navigator.mediaSession.playbackState = 'playing';
         }
+        emitPlayState(true);
     });
 
     audio.addEventListener('pause', () => {
@@ -134,36 +233,68 @@ export function initAudio(songs) {
         if ('mediaSession' in navigator) {
             navigator.mediaSession.playbackState = 'paused';
         }
+        emitPlayState(false);
     });
 
     audio.addEventListener('timeupdate', () => {
         const current = audio.currentTime;
         const duration = audio.duration;
         if (isFinite(duration) && duration > 0) {
-            progressBar.style.width = `${(current / duration) * 100}%`;
-            document.getElementById('currentTime').innerText = formatTime(current);
-            document.getElementById('totalDuration').innerText = formatTime(duration);
-            
+            const percent = (current / duration) * 100;
+            if (!isSeeking && progressBar) {
+                progressBar.style.width = `${percent}%`;
+            }
+            if (progressContainer) {
+                progressContainer.setAttribute('aria-valuenow', Math.round(percent).toString());
+            }
+            if (currentTimeEl) currentTimeEl.innerText = formatTime(current);
+            if (totalDurationEl) totalDurationEl.innerText = formatTime(duration);
+
+            emitTimeUpdate();
+
             // Gravação no localStorage com throttle (a cada 2 segundos)
             const now = Date.now();
             if (now - lastStorageSave > 2000) {
                 localStorage.setItem('mylove_currentTime', current.toString());
+                updatePositionState();
                 lastStorageSave = now;
             }
         }
     });
 
-    function seekFromEvent(e) {
-        if (!isFinite(audio.duration) || audio.duration <= 0) return;
+    function seekFromClientX(clientX) {
+        if (!progressContainer || !isFinite(audio.duration) || audio.duration <= 0) return;
         const rect = progressContainer.getBoundingClientRect();
-        const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : rect.left);
         const clickX = clientX - rect.left;
         const percent = Math.max(0, Math.min(1, clickX / rect.width));
         audio.currentTime = percent * audio.duration;
+        if (progressBar) progressBar.style.width = `${percent * 100}%`;
+        if (currentTimeEl) currentTimeEl.innerText = formatTime(audio.currentTime);
         localStorage.setItem('mylove_currentTime', audio.currentTime.toString());
+        emitTimeUpdate();
+        updatePositionState();
     }
 
-    progressContainer.addEventListener('click', seekFromEvent);
+    if (progressContainer) {
+        progressContainer.addEventListener('click', (e) => {
+            seekFromClientX(e.clientX);
+        });
+
+        progressContainer.addEventListener('pointerdown', (e) => {
+            isSeeking = true;
+            progressContainer.setPointerCapture?.(e.pointerId);
+            seekFromClientX(e.clientX);
+        });
+
+        progressContainer.addEventListener('pointermove', (e) => {
+            if (!isSeeking) return;
+            seekFromClientX(e.clientX);
+        });
+
+        const endSeek = () => { isSeeking = false; };
+        progressContainer.addEventListener('pointerup', endSeek);
+        progressContainer.addEventListener('pointercancel', endSeek);
+    }
 
     function formatTime(sec) {
         if (!isFinite(sec) || isNaN(sec)) return '0:00';
@@ -184,5 +315,5 @@ export function initAudio(songs) {
         }
     }
 
-    loadSong(songIndex);
+    loadSong(songIndex, true);
 }
