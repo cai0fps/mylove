@@ -27,13 +27,63 @@ body {
 .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.1); }
 .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.4); border-radius: 10px; }
 
-/* Efeito Vidro (Glassmorphism) Global */
-.glass-card {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+/* Efeito Liquid Glass (Apple-style Glassmorphism) */
+.glass-card,
+.liquid-glass {
+    position: relative;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.05) 48%,
+        rgba(255, 255, 255, 0.10) 100%
+    );
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+        0 14px 40px -8px rgba(0, 0, 0, 0.48);
+    overflow: hidden;
+}
+
+.liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+        120% 60% at 15% 0%,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.04) 40%,
+        transparent 70%
+    );
+    z-index: 0;
+}
+
+.liquid-glass > * {
+    position: relative;
+    z-index: 1;
+}
+
+.liquid-pill {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.10) 0%,
+        rgba(0, 0, 0, 0.28) 100%
+    );
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.liquid-lyrics {
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
+        0 14px 40px -8px rgba(0, 0, 0, 0.45);
 }
 
 /* --- ESTILOS DAS LETRAS (ESTILO SPOTIFY) --- */

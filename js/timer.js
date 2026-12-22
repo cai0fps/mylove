@@ -45,10 +45,22 @@ export function initTimer(startDateString) {
             years--;
         }
 
-        if (elYears) elYears.innerText = years;
-        if (elMonths) elMonths.innerText = months;
-        if (elDays) elDays.innerText = days;
-        if (elHours) elHours.innerText = hours;
+        if (elYears) {
+            elYears.innerText = years;
+            if (elYears.nextElementSibling) elYears.nextElementSibling.innerText = years === 1 ? 'Ano' : 'Anos';
+        }
+        if (elMonths) {
+            elMonths.innerText = months;
+            if (elMonths.nextElementSibling) elMonths.nextElementSibling.innerText = months === 1 ? 'Mês' : 'Meses';
+        }
+        if (elDays) {
+            elDays.innerText = days;
+            if (elDays.nextElementSibling) elDays.nextElementSibling.innerText = days === 1 ? 'Dia' : 'Dias';
+        }
+        if (elHours) {
+            elHours.innerText = hours;
+            if (elHours.nextElementSibling) elHours.nextElementSibling.innerText = hours === 1 ? 'Hora' : 'Horas';
+        }
         if (elMinutes) elMinutes.innerText = minutes;
         if (elSeconds) elSeconds.innerText = seconds;
     }

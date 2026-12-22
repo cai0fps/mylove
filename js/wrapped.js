@@ -1,4 +1,4 @@
-import { loveExplosion } from './ui.js?v=43';
+import { loveExplosion } from './ui.js?v=44';
 
 const VIDEO_MP4_FALLBACKS = {
     'tela-wrapped/video1.webm': 'tela-wrapped/video1.mp4',
@@ -39,6 +39,14 @@ function buildWrappedDeck(configOrStories) {
     const stats = computeRelationshipStats(startDate);
     const topSongs = songs.slice(0, 3);
 
+    const daysLabel = stats.totalDays === 1 ? 'dia juntos' : 'dias juntos';
+    const monthsLabel = stats.totalMonths === 1 ? 'Mês junto' : 'Meses juntos';
+    const next9Text = stats.daysToNext9 === 0
+        ? 'Hoje é dia 9 — Feliz nosso dia! 🎉'
+        : (stats.daysToNext9 === 1 ? 'Falta 1 dia para o próximo dia 9 ❤️' : `Faltam ${stats.daysToNext9} dias para o próximo dia 9 ❤️`);
+    const photosLabel = photoCount === 1 ? '1 foto' : `${photoCount} fotos`;
+    const videosLabel = videoCount === 1 ? '1 vídeo' : `${videoCount} vídeos`;
+
     const introSlides = [
         {
             type: 'card',
@@ -61,7 +69,7 @@ function buildWrappedDeck(configOrStories) {
                 <div class="wrapped-card-anim flex flex-col items-center gap-4 w-full">
                     <span class="text-xs font-bold uppercase tracking-[0.22em] text-cyan-200">Nosso Tempo</span>
                     <div class="text-6xl font-black text-white drop-shadow-xl leading-none">${stats.totalDays.toLocaleString('pt-BR')}</div>
-                    <p class="text-xl font-bold text-white/95">dias juntos</p>
+                    <p class="text-xl font-bold text-white/95">${daysLabel}</p>
                     <div class="grid grid-cols-2 gap-3 w-full mt-4">
                         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
                             <div class="text-2xl font-black text-white">${stats.totalHours.toLocaleString('pt-BR')}</div>
@@ -69,10 +77,10 @@ function buildWrappedDeck(configOrStories) {
                         </div>
                         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
                             <div class="text-2xl font-black text-white">${stats.totalMonths}</div>
-                            <div class="text-[10px] uppercase tracking-wider text-white/75 mt-1">Meses juntos</div>
+                            <div class="text-[10px] uppercase tracking-wider text-white/75 mt-1">${monthsLabel}</div>
                         </div>
                     </div>
-                    <p class="text-xs font-semibold text-cyan-100/90 mt-2">${stats.daysToNext9 === 0 ? 'Hoje é dia 9 — Feliz nosso dia! 🎉' : `Faltam ${stats.daysToNext9} dias para o próximo dia 9 ❤️`}</p>
+                    <p class="text-xs font-semibold text-cyan-100/90 mt-2">${next9Text}</p>
                 </div>
             `
         }
@@ -113,7 +121,7 @@ function buildWrappedDeck(configOrStories) {
                 <span class="text-xs font-bold uppercase tracking-[0.22em] text-amber-200">Memórias</span>
                 <div class="text-6xl font-black text-white leading-none">${stories.length}</div>
                 <p class="text-xl font-bold text-white/95">momentos guardados</p>
-                <p class="text-sm text-white/80 font-medium">${photoCount} fotos e ${videoCount} vídeos dos nossos melhores dias 💖</p>
+                <p class="text-sm text-white/80 font-medium">${photosLabel} e ${videosLabel} dos nossos melhores dias 💖</p>
             </div>
         `
     });
@@ -153,6 +161,7 @@ export function initWrapped(configOrStories) {
     const wrappedScreen = document.getElementById('wrappedScreen');
     const mainScreen = document.getElementById('mainScreen');
     const storyImage = document.getElementById('storyImage');
+    const storyImageBg = document.getElementById('storyImageBg');
     const storyVideo = document.getElementById('storyVideo');
     const storyCardSlide = document.getElementById('storyCardSlide');
     const storyCaptionWrap = document.getElementById('storyCaptionWrap');
@@ -310,8 +319,13 @@ export function initWrapped(configOrStories) {
         if (storyImage) {
             storyImage.onload = null;
             storyImage.onerror = null;
-            storyImage.classList.remove('story-ken-burns', 'paused');
+            storyImage.classList.remove('story-ken-burns', 'paused', 'object-contain');
+            storyImage.classList.add('object-cover');
             storyImage.src = '';
+        }
+        if (storyImageBg) {
+            storyImageBg.classList.add('hidden');
+            storyImageBg.src = '';
         }
 
         if (storyCardSlide) {
@@ -386,6 +400,9 @@ export function initWrapped(configOrStories) {
             storyImage.onerror = null;
             storyImage.classList.remove('story-ken-burns', 'paused');
         }
+        if (storyImageBg) {
+            storyImageBg.classList.add('hidden');
+        }
         if (storyVideo) {
             storyVideo.onended = null;
             storyVideo.onplaying = null;
@@ -449,8 +466,29 @@ export function initWrapped(configOrStories) {
             storyImage.classList.remove('hidden');
 
             const startImageAnim = () => {
+                // Fotos horizontais usam object-contain + fundo borrado para não cortar rostos
+                const ratio = storyImage.naturalHeight > 0
+                    ? (storyImage.naturalWidth / storyImage.naturalHeight)
+                    : 0;
+                const isLandscape = ratio > 1.08;
+
+                storyImage.classList.toggle('object-contain', isLandscape);
+                storyImage.classList.toggle('object-cover', !isLandscape);
+
+                if (storyImageBg) {
+                    if (isLandscape) {
+                        storyImageBg.src = slide.src;
+                        storyImageBg.classList.remove('hidden');
+                    } else {
+                        storyImageBg.classList.add('hidden');
+                        storyImageBg.src = '';
+                    }
+                }
+
                 void storyImage.offsetWidth;
-                storyImage.classList.add('story-ken-burns');
+                if (!isLandscape) {
+                    storyImage.classList.add('story-ken-burns');
+                }
                 animateBar(fallbackDuration);
             };
 
