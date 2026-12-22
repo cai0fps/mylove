@@ -1,10 +1,10 @@
-import { initUI } from './ui.js?v=42';
-import { initAudio } from './audio.js?v=42';
-import { initTimer } from './timer.js?v=42';
-import { initWrapped } from './wrapped.js?v=42';
-import { initLyrics } from './lyrics.js?v=42';
+import { initUI } from './ui.js?v=43';
+import { initAudio } from './audio.js?v=43';
+import { initTimer } from './timer.js?v=43';
+import { initWrapped } from './wrapped.js?v=43';
+import { initLyrics } from './lyrics.js?v=43';
 
-const APP_VERSION = '42';
+const APP_VERSION = '43';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         if (config.stories && config.stories.length > 0) {
-            initWrapped(config.stories);
+            initWrapped(config);
         }
 
     } catch (error) {

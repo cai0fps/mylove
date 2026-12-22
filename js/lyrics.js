@@ -208,11 +208,16 @@ export function initLyrics(lyricsData, allSongs = []) {
         return lyricsData[song.src] || null;
     }
 
+    const dynamicBgTint = document.getElementById('dynamicBgTint');
+
     function applyAccentColor(color) {
         const bg = color || '#8b1e3f';
         card.style.background = `linear-gradient(160deg, ${bg} 0%, #121212 140%)`;
         if (modalBg) {
             modalBg.style.background = `linear-gradient(180deg, ${bg} 0%, #0d0d0d 120%)`;
+        }
+        if (dynamicBgTint) {
+            dynamicBgTint.style.background = `radial-gradient(circle at 50% 18%, ${bg} 0%, transparent 68%)`;
         }
     }
 

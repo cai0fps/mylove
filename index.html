@@ -25,7 +25,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=42">
+    <link rel="stylesheet" href="style.css?v=43">
     
     <style>
         @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
@@ -35,8 +35,9 @@
 <body class="custom-body-height pb-10 text-white overflow-x-hidden bg-black transition-colors duration-1000">
 
     <div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
-        <img src="tela-inicial/nova.jpg" alt="Background" fetchpriority="high" class="w-full h-full object-cover scale-110 blur-2xl opacity-40">
-        <div class="absolute inset-0 bg-black/60"></div>
+        <img src="tela-inicial/nova.jpg" alt="Background" fetchpriority="high" class="w-full h-full object-cover scale-110 blur-2xl opacity-35">
+        <div id="dynamicBgTint" class="absolute inset-0 transition-all duration-1000 opacity-75" style="background: radial-gradient(circle at 50% 18%, #9b2242 0%, transparent 68%);"></div>
+        <div class="absolute inset-0 bg-black/50"></div>
     </div>
 
     <div id="overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center transition-opacity duration-700 bg-black/40 backdrop-blur-sm">
@@ -197,9 +198,9 @@
     </div>
 
     <div id="wrappedScreen" class="fixed inset-0 z-50 bg-black hidden flex-col items-center justify-center">
-        <div class="story-container relative w-full h-full max-w-md bg-black">
-            <div class="absolute top-2 left-0 w-full px-2 flex gap-1 z-20" id="progressContainer"></div>
-            <div class="absolute top-6 left-0 w-full px-4 flex justify-between items-center z-20 text-white drop-shadow-md">
+        <div class="story-container relative w-full h-full max-w-md bg-black overflow-hidden">
+            <div class="absolute top-[max(0.5rem,env(safe-area-inset-top))] left-0 w-full px-2 flex gap-1 z-30" id="progressContainer"></div>
+            <div class="absolute top-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))] left-0 w-full px-4 flex justify-between items-center z-30 text-white drop-shadow-md">
                 <div class="flex items-center gap-2">
                     <img src="tela-inicial/nova.jpg" alt="Avatar" loading="lazy" class="w-8 h-8 rounded-full border border-white">
                     <div class="flex flex-col leading-tight">
@@ -208,17 +209,19 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <span id="storyPauseBadge" class="hidden text-[10px] uppercase tracking-widest font-bold bg-black/50 px-2.5 py-1 rounded-full backdrop-blur-sm">Pausado</span>
                     <button id="btnMuteStory" type="button" aria-label="Silenciar/Ativar som" class="hidden w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 items-center justify-center text-sm transition-colors">
                         <i class="fas fa-volume-up"></i>
                     </button>
                     <button id="btnCloseWrapped" type="button" aria-label="Fechar Wrapped" class="text-xl px-2"><i class="fas fa-times"></i></button>
                 </div>
             </div>
-            <div class="w-full h-full flex items-center justify-center bg-gray-900">
+            <div class="w-full h-full flex items-center justify-center bg-gray-950 relative overflow-hidden">
                 <img id="storyImage" src="" alt="Story" loading="lazy" decoding="async" class="w-full h-full object-cover hidden no-select">
                 <video id="storyVideo" playsinline preload="none" class="w-full h-full object-cover hidden no-select"></video>
+                <div id="storyCardSlide" class="hidden w-full h-full flex-col items-center justify-center px-7 py-24 text-center relative z-[5] no-select"></div>
             </div>
-            <div class="absolute bottom-10 w-full text-center z-20 px-4 pointer-events-none">
+            <div id="storyCaptionWrap" class="absolute bottom-[max(2.5rem,env(safe-area-inset-bottom))] w-full text-center z-20 px-4 pointer-events-none">
                 <p id="captionText" class="inline-block bg-black/50 px-4 py-2 rounded-xl text-white font-semibold backdrop-blur-sm"></p>
             </div>
             <button id="leftZone" aria-label="Anterior" class="absolute top-0 left-0 w-1/3 h-full z-10 touch-none opacity-0"></button>
@@ -243,6 +246,6 @@
         </div>
     </div>
 
-    <script type="module" src="js/main.js?v=42"></script>
+    <script type="module" src="js/main.js?v=43"></script>
 </body>
 </html>

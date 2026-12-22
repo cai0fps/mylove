@@ -111,6 +111,34 @@ body {
     to { opacity: 1; transform: scale(1); }
 }
 
+@keyframes kenBurns {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.07); }
+}
+
+.story-ken-burns {
+    animation: kenBurns 8s ease-out forwards;
+    will-change: transform;
+}
+
+.story-ken-burns.paused {
+    animation-play-state: paused;
+}
+
+@keyframes cardPop {
+    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wrapped-card-anim {
+    animation: cardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#dynamicBgTint {
+    transition: background 1.2s ease, opacity 1s ease;
+    will-change: background;
+}
+
 /* Barra de Progresso dos Stories */
 .progress-bar {
     flex: 1;
