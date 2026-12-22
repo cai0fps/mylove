@@ -6,15 +6,15 @@
     "secret": "<br><br>Queria apenas deixar registado aqui, que és a pessoa mais incrível que já conheci. Obrigado por cada sorriso, cada abraço e por tornares a minha vida muito mais colorida.<br><br>te amo nenem."
   },
   "songs": [
-    { "title": "Amor Meu Grande Amor", "artist": "Grande Amor", "src": "videoplayback7.mp3" },
-    { "title": "Sonha Comigo", "artist": "Nossa Música", "src": "videoplayback.weba" },
-    { "title": "Nosso Amor", "artist": "5km", "src": "videoplayback2.webm" },
-    { "title": "Eu vou te ser sincero", "artist": "Quero te ver de branco", "src": "videoplayback9.mp3" },
-    { "title": "Eu vejo você longe", "artist": "E quero você perto", "src": "videoplayback8.mp3" },
-    { "title": "Para Sempre", "artist": "duas metades", "src": "videoplayback3.webm" },
-    { "title": "Conto as horas para estar com você", "artist": "Longe De Você", "src": "videoplayback4.mp3" },
-    { "title": "Que Sorte A Nossa", "artist": "Tô querendo você", "src": "videoplayback5.mp3" },
-    { "title": "Pra Sempre Com Você", "artist": "Pra Sempre", "src": "videoplayback6.mp3" }
+    { "title": "Amor, Meu Grande Amor", "artist": "Barão Vermelho", "src": "videoplayback7.mp3" },
+    { "title": "Sonha Comigo", "artist": "Zé Neto & Cristiano", "src": "videoplayback.weba" },
+    { "title": "5km", "artist": "Supertoy", "src": "videoplayback2.webm" },
+    { "title": "Quando Bate Aquela Saudade", "artist": "Rubel", "src": "videoplayback9.mp3" },
+    { "title": "Lisboa", "artist": "ANAVITÓRIA & Lenine", "src": "videoplayback8.mp3" },
+    { "title": "Duas Metades", "artist": "Jorge & Mateus", "src": "videoplayback3.webm" },
+    { "title": "Longe de Você", "artist": "Charlie Brown Jr.", "src": "videoplayback4.mp3" },
+    { "title": "Que Sorte a Nossa", "artist": "Matheus & Kauan", "src": "videoplayback5.mp3" },
+    { "title": "Pra Sempre Com Você", "artist": "Jorge & Mateus", "src": "videoplayback6.mp3" }
   ],
   "stories": [
     { "type": "image", "src": "tela-wrapped/img2.jpg", "duration": 8500, "caption": "Eu vejo você longe e quero você perto❤️" },
