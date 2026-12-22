@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mylove-cache-v37';
+const CACHE_NAME = 'mylove-cache-v38';
 
 const APP_SHELL = [
   './',
@@ -18,6 +18,8 @@ const APP_SHELL = [
 
 // Extensões de mídia que usam streaming / Range requests (não devem ser interceptadas no cache)
 const MEDIA_REGEX = /\.(mp3|weba|webm|mp4|m4a|ogg)$/i;
+// Arquivos de código/dados -> sempre busca na rede primeiro para evitar cache antigo
+const NETWORK_FIRST_REGEX = /\.(html|css|js|json)$/i;
 
 // instala e já força a nova versão
 self.addEventListener('install', (event) => {
@@ -27,7 +29,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// ativa e remove caches antigos
+// ativa e remove caches antigos imediatamente
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -41,9 +43,9 @@ self.addEventListener('activate', (event) => {
 });
 
 // estratégia:
-// - HTML / navegação e JSONs (config.json, lyrics.json): network first
 // - áudio/vídeo e requisições Range: direto da rede (evita bugs de seek e 206)
-// - CSS/JS/imagens locais: cache first com atualização em background
+// - HTML, CSS, JS e JSON (config.json, lyrics.json): network first com fallback offline em cache
+// - imagens locais: cache first com atualização em background
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -59,41 +61,43 @@ self.addEventListener('fetch', (event) => {
   // HTML / navegação -> busca na rede primeiro
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put('./index.html', responseClone);
-          });
-          return networkResponse;
-        })
-        .catch(() => caches.match('./offline.html'))
-    );
-    return;
-  }
-
-  // arquivos JSON de configuração/letras -> network first para atualizações imediatas
-  if (url.origin === location.origin && (url.pathname.endsWith('/config.json') || url.pathname.endsWith('/lyrics.json'))) {
-    event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
+              cache.put('./index.html', responseClone);
             });
           }
           return networkResponse;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./offline.html')))
     );
     return;
   }
 
-  // demais arquivos locais do próprio site
+  // arquivos locais de código e dados -> network first com fallback em cache (ignoreSearch para ?v=...)
+  if (url.origin === location.origin && NETWORK_FIRST_REGEX.test(url.pathname)) {
+    event.respondWith(
+      fetch(request, { cache: 'no-cache' })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(url.pathname, responseClone);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(request, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // imagens e demais arquivos locais -> cache first com atualização em background
   if (url.origin === location.origin) {
     event.respondWith(
-      caches.match(request).then((cachedResponse) => {
+      caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
         const fetchPromise = fetch(request)
           .then((networkResponse) => {
             if (networkResponse && networkResponse.status === 200) {

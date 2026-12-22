@@ -1,14 +1,16 @@
-import { initUI } from './ui.js';
-import { initAudio } from './audio.js';
-import { initTimer } from './timer.js';
-import { initWrapped } from './wrapped.js';
-import { initLyrics } from './lyrics.js';
+import { initUI } from './ui.js?v=38';
+import { initAudio } from './audio.js?v=38';
+import { initTimer } from './timer.js?v=38';
+import { initWrapped } from './wrapped.js?v=38';
+import { initLyrics } from './lyrics.js?v=38';
+
+const APP_VERSION = '38';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         const [configRes, lyricsRes] = await Promise.all([
-            fetch('config.json'),
-            fetch('lyrics.json').catch(() => null)
+            fetch(`config.json?v=${APP_VERSION}`, { cache: 'no-cache' }),
+            fetch(`lyrics.json?v=${APP_VERSION}`, { cache: 'no-cache' }).catch(() => null)
         ]);
 
         if (!configRes.ok) throw new Error('Erro ao carregar o arquivo config.json');
@@ -37,11 +39,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// Registra Service Worker para funcionamento offline e PWA
+// Registra Service Worker para funcionamento offline e atualização automática imediata
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => {
-            console.log('Falha ao registrar Service Worker:', err);
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!hadController || refreshing) return;
+            refreshing = true;
+            window.location.reload();
         });
+
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((registration) => {
+                registration.update().catch(() => {});
+            })
+            .catch(err => {
+                console.log('Falha ao registrar Service Worker:', err);
+            });
     });
 }
